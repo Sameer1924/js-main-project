@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apni Dukaan - E-Commerce</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Swiper.js for Sliders -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css"/>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <!-- Custom CSS -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7fafc; /* gray-100 */
+        }
+        .page {
+            display: none; /* Sabhi pages ko default roop se chupayein */
+        }
+        .page.active {
+            display: block; /* Active page ko dikhayein */
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        .product-card, .category-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .product-card:hover, .category-card:hover {
+            transform: translateY(-5px) scale(1.03);
+            box-shadow: 0 10px 20px -3px rgba(0, 0, 0, 0.15), 0 4px 8px -2px rgba(0, 0, 0, 0.1);
+        }
+        .product-card .add-to-cart-btn {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            transform: translateY(100%);
+            transition: transform 0.3s ease-in-out;
+        }
+        .product-card:hover .add-to-cart-btn {
+            transform: translateY(0);
+        }
+        .swiper-button-next, .swiper-button-prev {
+            color: #fff !important;
+            background-color: rgba(0,0,0,0.3);
+            border-radius: 50%;
+            width: 44px !important;
+            height: 44px !important;
+        }
+        .swiper-button-next:after, .swiper-button-prev:after {
+            font-size: 18px !important;
+            font-weight: bold;
+        }
+
+        /* Animation Keyframes */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Scroll Animation */
+        .scroll-animate {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .scroll-animate.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Dropdown Menu Animation */
+        .dropdown-menu {
+            opacity: 0;
+            transform: translateY(10px);
+            visibility: hidden;
+            transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s;
+        }
+        .group:hover .dropdown-menu {
+            opacity: 1;
+            transform: translateY(0);
+            visibility: visible;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <!-- Header & Navigation -->
+    <header class="bg-white/90 backdrop-blur-md sticky top-0 z-50 shadow-md">
+        <div class="container mx-auto px-6 py-3">
+            <div class="flex justify-between items-center">
+                <a href="#home" class="nav-link text-3xl font-bold text-indigo-600">AS Store</a>
+                <div class="hidden md:flex items-center space-x-4">
+                    <form id="search-form" class="flex">
+                        <input id="search-input" type="text" placeholder="Search products..." class="border rounded-l-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500 w-64">
+                        <button type="submit" class="bg-indigo-600 text-white px-4 rounded-r-lg hover:bg-indigo-700 transition active:scale-95">
+                            <i class="fa-solid fa-search"></i>
+                        </button>
+                    </form>
+                </div>
+                 <div class="flex items-center gap-6">
+                    <a href="#cart" class="nav-link relative transform transition-transform hover:scale-110">
+                        <i class="fa-solid fa-cart-shopping text-2xl text-gray-700 hover:text-indigo-600"></i>
+                        <span id="cart-count" class="absolute -top-2 -right-3 bg-red-500 text-white text-xs font-bold rounded-full h-5 w-5 flex items-center justify-center">0</span>
+                    </a>
+                </div>
+            </div>
+            <nav class="mt-3 flex flex-wrap justify-center items-center gap-x-6 gap-y-2 border-t pt-3">
+                 <a href="#home" class="nav-link text-gray-600 hover:text-indigo-600 transition-colors font-semibold">Home</a>
+                 <div id="nav-categories" class="flex flex-wrap justify-center items-center gap-x-6 gap-y-2">
+                     <!-- Categories yahan JS se load honge -->
+                 </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container mx-auto p-6">
+        <!-- Dynamic Page Header/Hero -->
+        <div id="page-header" class="hidden my-8 p-8 bg-white rounded-lg shadow-md scroll-animate">
+            <h1 id="page-title" class="text-4xl font-bold text-center text-gray-800"></h1>
+        </div>
+
+        <!-- Home Page Section -->
+        <section id="home-page" class="page">
+            <!-- Hero Slider -->
+            <div id="home-slider-container" class="my-8 rounded-lg overflow-hidden shadow-lg">
+                <!-- Slider yahan JS se load hoga -->
+            </div>
+            <!-- Featured Categories -->
+            <h2 class="text-3xl font-bold text-center my-10 scroll-animate">Shop By Category</h2>
+            <div id="featured-products" class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Featured categories yahan JS se load honge -->
+            </div>
+        </section>
+
+        <!-- Collection Page Section -->
+        <section id="collection-page" class="page">
+             <div id="collection-grid" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+                <!-- Sub-category cards yahan JS se load honge -->
+            </div>
+        </section>
+
+        <!-- Products Page & Search Results Section -->
+        <section id="products-page" class="page">
+            <div id="all-products-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Products yahan JavaScript se load honge -->
+            </div>
+        </section>
+        
+        <!-- Category Page Section -->
+        <section id="category-page" class="page">
+             <!-- Category Hero Slider -->
+            <div id="category-slider-container" class="my-8 rounded-lg overflow-hidden shadow-lg">
+                <!-- Category Slider yahan JS se load hoga -->
+            </div>
+            <div id="category-products-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Category specific products yahan JS se load honge -->
+            </div>
+        </section>
+
+        <!-- Product Detail Page Section -->
+        <section id="product-detail-page" class="page">
+            <div id="product-detail-content" class="flex flex-col md:flex-row gap-12">
+                <!-- Single Product ki detail yahan JS se load hogi -->
+            </div>
+        </section>
+
+        <!-- Cart Page Section -->
+        <section id="cart-page" class="page">
+             <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div id="cart-items-container" class="lg:col-span-2 bg-white p-6 rounded-lg shadow-md scroll-animate">
+                    <!-- Cart items yahan JS se load honge -->
+                </div>
+                <div id="cart-summary-container" class="bg-white p-6 rounded-lg shadow-md h-fit scroll-animate" style="transition-delay: 100ms;">
+                    <!-- Cart summary yahan JS se load hoga -->
+                </div>
+             </div>
+        </section>
+
+        <!-- Checkout Page Section -->
+        <section id="checkout-page" class="page">
+             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white p-8 rounded-lg shadow-md scroll-animate">
+                    <h2 class="text-2xl font-bold mb-6 border-b pb-4">Shipping Details</h2>
+                    <form id="checkout-form">
+                        <div class="mb-4">
+                            <label for="customer-name" class="block text-gray-700 font-semibold mb-2">Full Name</label>
+                            <input type="text" id="customer-name" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                        </div>
+                        <div class="mb-4">
+                            <label for="customer-email" class="block text-gray-700 font-semibold mb-2">Email Address</label>
+                            <input type="email" id="customer-email" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required>
+                        </div>
+                        <div class="mb-4">
+                            <label for="customer-address" class="block text-gray-700 font-semibold mb-2">Address</label>
+                            <textarea id="customer-address" rows="3" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" required></textarea>
+                        </div>
+                        <button type="submit" class="w-full bg-green-500 text-white font-bold py-3 px-6 rounded-lg hover:bg-green-600 transition-all text-lg active:scale-95">
+                            <i class="fa-solid fa-shield-halved mr-2"></i>Place Order Securely
+                        </button>
+                    </form>
+                </div>
+                <div class="bg-white p-8 rounded-lg shadow-md scroll-animate" style="transition-delay: 100ms;">
+                     <h2 class="text-2xl font-bold mb-6 border-b pb-4">Order Summary</h2>
+                     <div id="checkout-summary">
+                         <!-- Order summary yahan JS se load hoga -->
+                     </div>
+                </div>
+             </div>
+        </section>
+
+        <!-- Order Confirmation Page -->
+        <section id="order-confirmation-page" class="page">
+            <div class="bg-white p-8 rounded-lg shadow-md text-center max-w-2xl mx-auto scroll-animate">
+                <i class="fa-solid fa-circle-check text-6xl text-green-500 mb-6"></i>
+                <h2 class="text-4xl font-bold text-gray-800 mb-2">Order Successful!</h2>
+                <p class="text-lg text-gray-600 mb-6">your order Successfully places.</p>
+                <p class="text-gray-600 mb-6">Order Confirmation sent to your email <span id="order-id" class="font-bold text-indigo-600"></span>.</p>
+                <a href="#home" class="nav-link bg-indigo-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-indigo-700 transition active:scale-95">Continue Shopping</a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white mt-12 py-8">
+        <div class="container mx-auto px-6 text-center">
+            <p>&copy; 2024 AS store. Sabhi adhikar surakshit hain.</p>
+        </div>
+    </footer>
+    
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-green-500 text-white py-2 px-4 rounded-lg shadow-lg transform translate-y-20 opacity-0 transition-all duration-300">
+        <!-- Message yahan JS se aayega -->
+    </div>
+
+
+    <!-- JavaScript -->
+    <script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // --- DATA ---
+        const products = [
+            // Men's T-Shirts
+            { id: 1, name: 'Men\'s Crew Neck T-Shirt', price: 499, originalPrice: 799, image: 'img/men/t-shirt/1.png', description: 'Comfortable cotton t-shirt for men.', category: "Men's T-Shirt" },
+            { id: 2, name: 'Men\'s Graphic T-Shirt', price: 599, originalPrice: 999, image: 'img/men/t-shirt/2.png', description: 'Modern graphic print t-shirt for men.', category: "Men's T-Shirt" },
+            { id: 3, name: 'Men\'s Polo T-Shirt', price: 799, originalPrice: 1299, image: 'img/men/t-shirt/3.png', description: 'Classic polo t-shirt for men.', category: "Men's T-Shirt" },
+            { id: 4, name: 'Men\'s Full Sleeve T-Shirt', price: 649, originalPrice: 1099, image: 'img/men/t-shirt/4.png', description: 'Comfortable full sleeve t-shirt for men.', category: "Men's T-Shirt" },
+            { id: 5, name: 'Men\'s Striped T-Shirt', price: 549, originalPrice: 899, image: 'img/men/t-shirt/5.png', description: 'Trendy striped t-shirt for men.', category: "Men's T-Shirt" },
+            { id: 6, name: 'Men\'s Henley T-Shirt', price: 699, originalPrice: 1199, image: 'img/men/t-shirt/6.png', description: 'Stylish Henley neck t-shirt for men.', category: "Men's T-Shirt" },
+            { id: 7, name: 'Men\'s Oversized T-Shirt', price: 899, originalPrice: 1499, image: 'img/men/t-shirt/7.png', description: 'Relaxed oversized t-shirt for men.', category: "Men's T-Shirt" },
+            { id: 8, name: 'Men\'s Sports T-Shirt', price: 999, originalPrice: 1599, image: 'img/men/t-shirt/8.png', description: 'Quick-dry performance t-shirt for men.', category: "Men's T-Shirt" },
+            
+            // Men's Shirts
+            { id: 19, name: 'Men\'s Casual Shirt', price: 899, originalPrice: 1499, image: 'img/men/shirt/1.png', description: 'A stylish casual shirt for men.', category: "Men's Shirt" },
+            { id: 22, name: 'Men\'s Formal Shirt', price: 1299, originalPrice: 1999, image: 'img/men/shirt/2.png', description: 'Crisp formal shirt for men.', category: "Men's Shirt" },
+            { id: 23, name: 'Men\'s Checkered Shirt', price: 1199, originalPrice: 1799, image: 'img/men/shirt/3.png', description: 'Classic checkered shirt for men.', category: "Men's Shirt" },
+            { id: 24, name: 'Men\'s Denim Shirt', price: 1499, originalPrice: 2299, image: 'img/men/shirt/4.png', description: 'Rugged denim shirt for men.', category: "Men's Shirt" },
+            { id: 25, name: 'Men\'s Linen Shirt', price: 1399, originalPrice: 2199, image: 'img/men/shirt/5.png', description: 'Breathable linen shirt for men.', category: "Men's Shirt" },
+            { id: 26, name: 'Men\'s Printed Shirt', price: 1099, originalPrice: 1699, image: 'img/men/shirt/6.png', description: 'Funky printed shirt for men.', category: "Men's Shirt" },
+            { id: 27, name: 'Men\'s Mandarin Collar Shirt', price: 1299, originalPrice: 1999, image: 'img/men/shirt/7.png', description: 'Modern mandarin collar shirt for men.', category: "Men's Shirt" },
+            { id: 28, name: 'Men\'s Flannel Shirt', price: 1599, originalPrice: 2499, image: 'img/men/shirt/8.png', description: 'Cozy flannel shirt for men.', category: "Men's Shirt" },
+
+            // Men's Pants
+            { id: 17, name: 'Men\'s Denim Jeans', price: 1499, originalPrice: 2499, image: 'img/men/pants/1.png', description: 'High-quality denim jeans for men.', category: "Men's Pants" },
+            { id: 18, name: 'Men\'s Chino Trousers', price: 1399, originalPrice: 2199, image: 'img/men/pants/2.png', description: 'Comfortable chinos for men.', category: "Men's Pants" },
+            { id: 29, name: 'Men\'s Formal Trousers', price: 1599, originalPrice: 2599, image: 'img/men/pants/3.png', description: 'Sharp formal trousers for men.', category: "Men's Pants" },
+            { id: 30, name: 'Men\'s Cargo Pants', price: 1699, originalPrice: 2699, image: 'img/men/pants/4.png', description: 'Utility cargo pants for men.', category: "Men's Pants" },
+            { id: 31, name: 'Men\'s Joggers', price: 1199, originalPrice: 1999, image: 'img/men/pants/5.png', description: 'Comfortable joggers for men.', category: "Men's Pants" },
+            { id: 32, name: 'Men\'s Slim-fit Trousers', price: 1499, originalPrice: 2399, image: 'img/men/pants/6.png', description: 'Modern slim-fit trousers for men.', category: "Men's Pants" },
+            { id: 33, name: 'Men\'s Wide-leg Pants', price: 1799, originalPrice: 2899, image: 'img/men/pants/7.png', description: 'Trendy wide-leg pants for men.', category: "Men's Pants" },
+            { id: 34, name: 'Men\'s Cropped Trousers', price: 1299, originalPrice: 2099, image: 'img/men/pants/8.png', description: 'Stylish cropped trousers for men.', category: "Men's Pants" },
+
+            // Men's Kurtas
+            { id: 20, name: 'Men\'s Ethnic Kurta', price: 1299, originalPrice: 1999, image: 'img/men/kurta/1.png', description: 'Elegant ethnic kurta for men.', category: "Men's Kurta" },
+            { id: 35, name: 'Men\'s Short Kurta', price: 999, originalPrice: 1599, image: 'img/men/kurta/2.png', description: 'Casual short kurta for men.', category: "Men's Kurta" },
+            { id: 36, name: 'Men\'s Printed Kurta', price: 1499, originalPrice: 2299, image: 'img/men/kurta/3.png', description: 'Beautiful printed kurta for men.', category: "Men's Kurta" },
+            { id: 37, name: 'Men\'s Embroidered Kurta', price: 1999, originalPrice: 2999, image: 'img/men/kurta/4.png', description: 'Intricately embroidered kurta for men.', category: "Men's Kurta" },
+            { id: 38, name: 'Men\'s Pathani Kurta', price: 1799, originalPrice: 2799, image: 'img/men/kurta/5.png', description: 'Traditional Pathani kurta for men.', category: "Men's Kurta" },
+            { id: 39, name: 'Men\'s Linen Kurta', price: 1599, originalPrice: 2499, image: 'img/men/kurta/6.png', description: 'Comfortable linen kurta for men.', category: "Men's Kurta" },
+            { id: 40, name: 'Men\'s Designer Kurta', price: 2499, originalPrice: 3999, image: 'img/men/kurta/7.png', description: 'Exclusive designer kurta for men.', category: "Men's Kurta" },
+            { id: 41, name: 'Men\'s Silk Kurta', price: 2999, originalPrice: 4999, image: 'img/men/kurta/8.png', description: 'Luxurious silk kurta for men.', category: "Men's Kurta" },
+
+            // Men's Jackets
+            { id: 21, name: 'Men\'s Denim Jacket', price: 1899, originalPrice: 2999, image: 'img/men/jacket/1.png', description: 'A timeless denim jacket for men.', category: "Men's Jacket" },
+            { id: 42, name: 'Men\'s Leather Jacket', price: 3499, originalPrice: 5999, image: 'img/men/jacket/2.png', description: 'Classic leather jacket for men.', category: "Men's Jacket" },
+            { id: 43, name: 'Men\'s Bomber Jacket', price: 2499, originalPrice: 3999, image: 'img/men/jacket/3.png', description: 'Stylish bomber jacket for men.', category: "Men's Jacket" },
+            { id: 44, name: 'Men\'s Puffer Jacket', price: 2999, originalPrice: 4999, image: 'img/men/jacket/4.png', description: 'Warm puffer jacket for men.', category: "Men's Jacket" },
+            { id: 45, name: 'Men\'s Hooded Jacket', price: 1999, originalPrice: 3299, image: 'img/men/jacket/5.png', description: 'Casual hooded jacket for men.', category: "Men's Jacket" },
+            { id: 46, name: 'Men\'s Windcheater', price: 1599, originalPrice: 2599, image: 'img/men/jacket/6.png', description: 'Lightweight windcheater for men.', category: "Men's Jacket" },
+            { id: 47, name: 'Men\'s Blazer', price: 3999, originalPrice: 6999, image: 'img/men/jacket/7.png', description: 'Smart formal blazer for men.', category: "Men's Jacket" },
+            { id: 48, name: 'Men\'s Parka Jacket', price: 3299, originalPrice: 5499, image: 'img/men/jacket/8.png', description: 'Heavy-duty parka jacket for men.', category: "Men's Jacket" },
+            
+            // Men's Glasses
+            { id: 16, name: 'Classic Sunglasses', price: 899, originalPrice: 1499, image: 'img/men/glass/1.png', description: 'Stylish sunglasses.', category: "Men's Glasses" },
+            { id: 49, name: 'Aviator Sunglasses', price: 1299, originalPrice: 1999, image: 'img/men/glass/2.png', description: 'Iconic aviator sunglasses.', category: "Men's Glasses" },
+            { id: 50, name: 'Wayfarer Sunglasses', price: 1099, originalPrice: 1799, image: 'img/men/glass/3.png', description: 'Timeless wayfarer sunglasses.', category: "Men's Glasses" },
+            { id: 51, name: 'Round Sunglasses', price: 999, originalPrice: 1599, image: 'img/men/glass/4.png', description: 'Vintage round sunglasses.', category: "Men's Glasses" },
+            { id: 52, name: 'Sports Sunglasses', price: 1499, originalPrice: 2499, image: 'img/men/glass/5.png', description: 'Durable sports sunglasses.', category: "Men's Glasses" },
+            { id: 53, name: 'Blue Light Glasses', price: 799, originalPrice: 1299, image: 'img/men/glass/6.png', description: 'Protective blue light glasses.', category: "Men's Glasses" },
+            { id: 54, name: 'Designer Frames', price: 2999, originalPrice: 4999, image: 'img/men/glass/7.png', description: 'Exclusive designer frames.', category: "Men's Glasses" },
+            { id: 55, name: 'Clubmaster Sunglasses', price: 1199, originalPrice: 1999, image: 'img/men/glass/8.png', description: 'Chic clubmaster sunglasses.', category: "Men's Glasses" },
+
+            // Men's Shoes
+            { id: 9, name: 'Men\'s Running Shoes', price: 1999, originalPrice: 3299, image: 'img/men/shoes/1.jpg', description: 'Durable running shoes for men.', category: "Men's Shoes" },
+            { id: 10, name: 'Men\'s Casual Sneakers', price: 1599, originalPrice: 2599, image: 'img/men/shoes/2.jpg', description: 'Comfortable sneakers for men.', category: "Men's Shoes" },
+            { id: 56, name: 'Men\'s Formal Shoes', price: 2499, originalPrice: 3999, image: 'img/men/shoes/3.jpg', description: 'Elegant formal shoes for men.', category: "Men's Shoes" },
+            { id: 57, name: 'Men\'s Loafers', price: 1899, originalPrice: 2999, image: 'img/men/shoes/4.jpg', description: 'Stylish loafers for men.', category: "Men's Shoes" },
+            { id: 58, name: 'Men\'s Boots', price: 2999, originalPrice: 4999, image: 'img/men/shoes/5.jpg', description: 'Rugged boots for men.', category: "Men's Shoes" },
+            { id: 59, name: 'Men\'s Sandals', price: 999, originalPrice: 1599, image: 'img/men/shoes/6.jpg', description: 'Comfortable sandals for men.', category: "Men's Shoes" },
+            { id: 60, name: 'Men\'s Training Shoes', price: 2199, originalPrice: 3599, image: 'img/men/shoes/7.jpg', description: 'Gym and training shoes for men.', category: "Men's Shoes" },
+            { id: 61, name: 'Men\'s Flip Flops', price: 499, originalPrice: 799, image: 'img/men/shoes/8.jpg', description: 'Casual flip flops for men.', category: "Men's Shoes" },
+
+            // Men's Watches
+            { id: 11, name: 'Men\'s Smart Watch', price: 2599, originalPrice: 4599, image: 'img/men/watch/1.jpg', description: 'Modern smart watch for men.', category: "Men's Watch" },
+            { id: 12, name: 'Men\'s Analog Watch', price: 2199, originalPrice: 3599, image: 'img/men/watch/2.jpg', description: 'Elegant analog watch for men.', category: "Men's Watch" },
+            { id: 62, name: 'Men\'s Chronograph Watch', price: 3499, originalPrice: 5999, image: 'img/men/watch/3.jpg', description: 'Precision chronograph watch for men.', category: "Men's Watch" },
+            { id: 63, name: 'Men\'s Digital Watch', price: 1499, originalPrice: 2499, image: 'img/men/watch/4.jpg', description: 'Retro digital watch for men.', category: "Men's Watch" },
+            { id: 64, name: 'Men\'s Luxury Watch', price: 9999, originalPrice: 15999, image: 'img/men/watch/5.jpg', description: 'Premium luxury watch for men.', category: "Men's Watch" },
+            { id: 65, name: 'Men\'s Sports Watch', price: 1999, originalPrice: 3299, image: 'img/men/watch/6.jpg', description: 'Durable sports watch for men.', category: "Men's Watch" },
+            { id: 66, name: 'Men\'s Leather Strap Watch', price: 4999, originalPrice: 7999, image: 'img/men/watch/7.jpg', description: 'Classic leather strap watch for men.', category: "Men's Watch" },
+            { id: 67, name: 'Men\'s Minimalist Watch', price: 2299, originalPrice: 3899, image: 'img/men/watch/8.jpg', description: 'Sleek minimalist watch for men.', category: "Men's Watch" },
+
+            // Women's T-Shirts
+            { id: 101, name: 'Women\'s V-Neck T-Shirt', price: 499, originalPrice: 799, image: 'img/women/t-shirt/1.jpg', description: 'Comfortable cotton t-shirt for women.', category: "Women's T-Shirt" },
+            { id: 102, name: 'Women\'s Floral T-Shirt', price: 649, originalPrice: 1099, image: 'img/women/t-shirt/2.jpg', description: 'Beautiful floral print t-shirt.', category: "Women's T-Shirt" },
+            { id: 103, name: 'Women\'s Crop Top', price: 599, originalPrice: 999, image: 'img/women/t-shirt/3.jpg', description: 'Trendy and stylish crop top.', category: "Women's T-Shirt" },
+            { id: 104, name: 'Women\'s Polo T-Shirt', price: 799, originalPrice: 1299, image: 'img/women/t-shirt/4.jpg', description: 'Classic polo t-shirt for women.', category: "Women's T-Shirt" },
+            { id: 105, name: 'Women\'s Full Sleeve Top', price: 699, originalPrice: 1199, image: 'img/women/t-shirt/5.jpg', description: 'Elegant full sleeve top for women.', category: "Women's T-Shirt" },
+            { id: 106, name: 'Women\'s Sports Top', price: 999, originalPrice: 1599, image: 'img/women/t-shirt/6.jpg', description: 'Performance sports top for women.', category: "Women's T-Shirt" },
+            { id: 107, name: 'Women\'s Printed T-Shirt', price: 549, originalPrice: 899, image: 'img/women/t-shirt/7.jpg', description: 'Funky printed t-shirt for women.', category: "Women's T-Shirt" },
+            { id: 108, name: 'Women\'s Plain T-Shirt', price: 399, originalPrice: 699, image: 'img/women/t-shirt/8.jpg', description: 'Essential plain t-shirt for women.', category: "Women's T-Shirt" },
+
+            // Women's Kurtas
+            { id: 109, name: 'Women\'s Anarkali Kurta', price: 1499, originalPrice: 2499, image: 'img/women/kurta/1.jpg', description: 'Elegant Anarkali kurta for women.', category: "Women's Kurta" },
+            { id: 110, name: 'Women\'s Straight Kurta', price: 1299, originalPrice: 1999, image: 'img/women/kurta/2.jpg', description: 'Classic straight-fit kurta.', category: "Women's Kurta" },
+            { id: 111, name: 'Women\'s A-Line Kurta', price: 1399, originalPrice: 2199, image: 'img/women/kurta/3.jpg', description: 'Flattering A-line kurta.', category: "Women's Kurta" },
+            { id: 112, name: 'Women\'s Short Kurti', price: 899, originalPrice: 1499, image: 'img/women/kurta/4.jpg', description: 'Casual and chic short kurti.', category: "Women's Kurta" },
+            { id: 113, name: 'Women\'s Embroidered Kurta', price: 1999, originalPrice: 3299, image: 'img/women/kurta/5.jpg', description: 'Beautifully embroidered festive kurta.', category: "Women's Kurta" },
+            { id: 114, name: 'Women\'s Cotton Kurta', price: 1199, originalPrice: 1899, image: 'img/women/kurta/6.jpg', description: 'Breathable cotton kurta for daily wear.', category: "Women's Kurta" },
+            { id: 115, name: 'Women\'s Silk Kurta Set', price: 2999, originalPrice: 4999, image: 'img/women/kurta/7.jpg', description: 'Luxurious silk kurta set.', category: "Women's Kurta" },
+            { id: 116, name: 'Women\'s Printed Kurti', price: 999, originalPrice: 1599, image: 'img/women/kurta/8.jpg', description: 'Vibrant printed kurti.', category: "Women's Kurta" },
+
+             // Women's Pants
+            { id: 117, name: 'Women\'s High-Waist Jeans', price: 1599, originalPrice: 2599, image: 'img/women/pants/1.jpg', description: 'Trendy high-waist jeans.', category: "Women's Pants" },
+            { id: 118, name: 'Women\'s Jeggings', price: 999, originalPrice: 1699, image: 'img/women/pants/2.jpg', description: 'Comfortable and stretchable jeggings.', category: "Women's Pants" },
+            { id: 119, name: 'Women\'s Palazzos', price: 899, originalPrice: 1499, image: 'img/women/pants/3.jpg', description: 'Flowy and elegant palazzo pants.', category: "Women's Pants" },
+            { id: 120, name: 'Women\'s Formal Trousers', price: 1499, originalPrice: 2399, image: 'img/women/pants/4.jpg', description: 'Smart formal trousers for women.', category: "Women's Pants" },
+            { id: 121, name: 'Women\'s Culottes', price: 1199, originalPrice: 1999, image: 'img/women/pants/5.jpg', description: 'Stylish and comfortable culottes.', category: "Women's Pants" },
+            { id: 122, name: 'Women\'s Leggings', price: 499, originalPrice: 799, image: 'img/women/pants/6.jpg', description: 'Essential leggings for daily wear.', category: "Women's Pants" },
+            { id: 123, name: 'Women\'s Boyfriend Jeans', price: 1699, originalPrice: 2799, image: 'img/women/pants/7.jpg', description: 'Relaxed fit boyfriend jeans.', category: "Women's Pants" },
+            { id: 124, name: 'Women\'s Flared Pants', price: 1399, originalPrice: 2199, image: 'img/women/pants/8.jpg', description: 'Retro flared pants.', category: "Women's Pants" },
+
+            // Women's Shirts
+            { id: 125, name: 'Women\'s Formal Shirt', price: 999, originalPrice: 1599, image: 'img/women/shirt/1.jpg', description: 'Crisp formal shirt for women.', category: "Women's Shirt" },
+            { id: 126, name: 'Women\'s Casual Blouse', price: 899, originalPrice: 1499, image: 'img/women/shirt/2.jpg', description: 'Elegant casual blouse.', category: "Women's Shirt" },
+            { id: 127, name: 'Women\'s Denim Shirt', price: 1399, originalPrice: 2199, image: 'img/women/shirt/3.jpg', description: 'Classic denim shirt for women.', category: "Women's Shirt" },
+            { id: 128, name: 'Women\'s Printed Top', price: 799, originalPrice: 1299, image: 'img/women/shirt/4.jpg', description: 'Vibrant printed top.', category: "Women's Shirt" },
+            { id: 129, name: 'Women\'s Peplum Top', price: 1199, originalPrice: 1899, image: 'img/women/shirt/5.jpg', description: 'Stylish peplum top.', category: "Women's Shirt" },
+            { id: 130, name: 'Women\'s Ruffled Blouse', price: 1299, originalPrice: 2099, image: 'img/women/shirt/6.jpg', description: 'Chic ruffled blouse.', category: "Women's Shirt" },
+            { id: 131, name: 'Women\'s Tunic Top', price: 1099, originalPrice: 1799, image: 'img/women/shirt/7.jpg', description: 'Comfortable tunic top.', category: "Women's Shirt" },
+            { id: 132, name: 'Women\'s Sheer Shirt', price: 1499, originalPrice: 2399, image: 'img/women/shirt/8.jpg', description: 'Elegant sheer shirt.', category: "Women's Shirt" },
+            
+            // Women's Jackets
+            { id: 133, name: 'Women\'s Denim Jacket', price: 1899, originalPrice: 2999, image: 'img/women/jacket/1.jpg', description: 'Timeless denim jacket.', category: "Women's Jacket" },
+            { id: 134, name: 'Women\'s Bomber Jacket', price: 2499, originalPrice: 3999, image: 'img/women/jacket/2.jpg', description: 'Stylish bomber jacket.', category: "Women's Jacket" },
+            { id: 135, name: 'Women\'s Leather Jacket', price: 3499, originalPrice: 5999, image: 'img/women/jacket/3.jpg', description: 'Classic faux leather jacket.', category: "Women's Jacket" },
+            { id: 136, name: 'Women\'s Long Coat', price: 2999, originalPrice: 4999, image: 'img/women/jacket/4.jpg', description: 'Elegant long winter coat.', category: "Women's Jacket" },
+            { id: 137, name: 'Women\'s Hooded Jacket', price: 1999, originalPrice: 3299, image: 'img/women/jacket/5.jpg', description: 'Casual hooded jacket.', category: "Women's Jacket" },
+            { id: 138, name: 'Women\'s Puffer Jacket', price: 2799, originalPrice: 4599, image: 'img/women/jacket/6.jpg', description: 'Warm and cozy puffer jacket.', category: "Women's Jacket" },
+            { id: 139, name: 'Women\'s Blazer', price: 2599, originalPrice: 4199, image: 'img/women/jacket/7.jpg', description: 'Smart formal blazer.', category: "Women's Jacket" },
+            { id: 140, name: 'Women\'s Ethnic Jacket', price: 1799, originalPrice: 2899, image: 'img/women/jacket/8.jpg', description: 'Embroidered ethnic jacket.', category: "Women's Jacket" },
+
+            // Women's Shoes
+            { id: 141, name: 'Women\'s Sneakers', price: 1599, originalPrice: 2599, image: 'img/women/shoes/1.jpg', description: 'Comfortable and stylish sneakers.', category: "Women's Shoes" },
+            { id: 142, name: 'Women\'s Flat Sandals', price: 899, originalPrice: 1499, image: 'img/women/shoes/2.jpg', description: 'Casual flat sandals.', category: "Women's Shoes" },
+            { id: 143, name: 'Women\'s High Heels', price: 1999, originalPrice: 3299, image: 'img/women/shoes/3.jpg', description: 'Elegant high heels for parties.', category: "Women's Shoes" },
+            { id: 144, name: 'Women\'s Boots', price: 2999, originalPrice: 4999, image: 'img/women/shoes/4.jpg', description: 'Stylish ankle boots.', category: "Women's Shoes" },
+            { id: 145, name: 'Women\'s Loafers', price: 1299, originalPrice: 2099, image: 'img/women/shoes/5.jpg', description: 'Comfortable loafers for daily wear.', category: "Women's Shoes" },
+            { id: 146, name: 'Women\'s Sports Shoes', price: 2199, originalPrice: 3599, image: 'img/women/shoes/6.jpg', description: 'Running and training shoes.', category: "Women's Shoes" },
+            { id: 147, name: 'Women\'s Wedges', price: 1799, originalPrice: 2899, image: 'img/women/shoes/7.jpg', description: 'Comfortable and stylish wedges.', category: "Women's Shoes" },
+            { id: 148, name: 'Women\'s Ethnic Juttis', price: 999, originalPrice: 1599, image: 'img/women/shoes/8.jpg', description: 'Traditional ethnic juttis.', category: "Women's Shoes" },
+
+            // Accessories
+            { id: 201, name: 'Fast Charging Cable', price: 399, originalPrice: 699, image: 'img/phone/ac/1.png', description: 'Durable USB-C fast charging cable.', category: "Accessories" },
+            { id: 202, name: 'Power Bank 10000mAh', price: 1299, originalPrice: 1999, image: 'img/phone/ac/2.png', description: 'Slim and portable power bank.', category: "Accessories" },
+            { id: 204, name: 'Silicone Phone Case', price: 299, originalPrice: 499, image: 'img/phone/ac/3.png', description: 'Protective and stylish phone case.', category: "Accessories" },
+            { id: 205, name: 'Car Mobile Holder', price: 499, originalPrice: 899, image: 'img/phone/ac/4.png', description: 'Sturdy car mount for your phone.', category: "Accessories" },
+            { id: 206, name: 'Wireless Charger', price: 999, originalPrice: 1599, image: 'img/phone/ac/5.png', description: 'Qi-certified fast wireless charger.', category: "Accessories" },
+            { id: 207, name: 'Screen Protector', price: 199, originalPrice: 399, image: 'img/phone/ac/6.png', description: 'Tempered glass screen protector.', category: "Accessories" },
+            { id: 209, name: 'Phone Ring Holder', price: 149, originalPrice: 299, image: 'img/phone/ac/7.png', description: 'Secure grip for your phone.', category: "Accessories" },
+            { id: 210, name: 'USB-C to 3.5mm Adapter', price: 249, originalPrice: 499, image: 'img/phone/ac/8.png', description: 'Connect your headphones.', category: "Accessories" },
+
+            // Headphones
+            { id: 203, name: 'Bluetooth Earphones', price: 1499, originalPrice: 2499, image: 'img/phone/hp/1.png', description: 'Wireless earphones with great sound quality.', category: "Headphones" },
+            { id: 208, name: 'Portable Bluetooth Speaker', price: 1999, originalPrice: 3299, image: 'img/phone/hp/2.png', description: 'Compact and powerful bluetooth speaker.', category: "Headphones" },
+            { id: 211, name: 'Over-Ear Headphones', price: 2999, originalPrice: 4999, image: 'img/phone/hp/3.png', description: 'Immersive sound experience.', category: "Headphones" },
+            { id: 212, name: 'True Wireless Earbuds', price: 2499, originalPrice: 3999, image: 'img/phone/hp/4.png', description: 'Compact and wire-free.', category: "Headphones" },
+            { id: 213, name: 'Noise Cancelling Headphones', price: 7999, originalPrice: 12999, image: 'img/phone/hp/5.png', description: 'Block out the world.', category: "Headphones" },
+            { id: 214, name: 'Gaming Headset', price: 3499, originalPrice: 5999, image: 'img/phone/hp/6.png', description: 'For the ultimate gaming experience.', category: "Headphones" },
+            { id: 215, name: 'Wired Earphones', price: 499, originalPrice: 899, image: 'img/phone/hp/7.png', description: 'Classic and reliable.', category: "Headphones" },
+            { id: 216, name: 'Neckband Earphones', price: 1199, originalPrice: 1999, image: 'img/phone/hp/8.png', description: 'Comfortable for all-day use.', category: "Headphones" },
+            
+            // Smart Watches
+            { id: 301, name: 'Fitness Smart Watch', price: 2599, originalPrice: 4599, image: 'img/phone/wc/1.jpg', description: 'Track your fitness goals.', category: "Smart Watches" },
+            { id: 302, name: 'Classic Smart Watch', price: 3499, originalPrice: 5999, image: 'img/phone/wc/2.jpg', description: 'Elegant design with smart features.', category: "Smart Watches" },
+            { id: 303, name: 'GPS Sports Watch', price: 4999, originalPrice: 7999, image: 'img/phone/wc/3.jpg', description: 'For runners and athletes.', category: "Smart Watches" },
+            { id: 304, name: 'AMOLED Display Watch', price: 3999, originalPrice: 6999, image: 'img/phone/wc/4.jpg', description: 'Vibrant and bright display.', category: "Smart Watches" },
+            { id: 305, name: 'Bluetooth Calling Watch', price: 2999, originalPrice: 4999, image: 'img/phone/wc/5.jpg', description: 'Take calls from your wrist.', category: "Smart Watches" },
+            { id: 306, name: 'Rugged Outdoor Watch', price: 5499, originalPrice: 8999, image: 'img/phone/wc/6.jpg', description: 'Built for adventure.', category: "Smart Watches" },
+            { id: 307, name: 'Slim Smart Watch', price: 2299, originalPrice: 3899, image: 'img/phone/wc/7.jpg', description: 'Sleek and lightweight design.', category: "Smart Watches" },
+            { id: 308, name: 'Kids Smart Watch', price: 1999, originalPrice: 3299, image: 'img/phone/wc/8.jpg', description: 'Fun and safe for kids.', category: "Smart Watches" },
+
+            // Phones
+            { id: 401, name: 'Smartphone Model A', price: 14999, originalPrice: 18999, image: 'img/phone/mobile/1.jpg', description: 'Latest smartphone with great camera.', category: "Phones" },
+            { id: 402, name: 'Smartphone Model B', price: 24999, originalPrice: 29999, image: 'img/phone/mobile/2.jpg', description: 'Flagship performance and display.', category: "Phones" },
+            { id: 403, name: 'Smartphone Model C', price: 9999, originalPrice: 12999, image: 'img/phone/mobile/3.jpg', description: 'Budget-friendly all-rounder.', category: "Phones" },
+            { id: 404, name: 'Gaming Smartphone', price: 34999, originalPrice: 45999, image: 'img/phone/mobile/4.jpg', description: 'Built for high-performance gaming.', category: "Phones" },
+            { id: 405, name: 'Camera Centric Phone', price: 29999, originalPrice: 38999, image: 'img/phone/mobile/5.jpg', description: 'Professional level photography.', category: "Phones" },
+            { id: 406, name: 'Compact Smartphone', price: 19999, originalPrice: 25999, image: 'img/phone/mobile/6.jpg', description: 'Powerful and easy to hold.', category: "Phones" },
+            { id: 407, name: 'Long Battery Phone', price: 17999, originalPrice: 22999, image: 'img/phone/mobile/7.jpg', description: 'All-day battery life and more.', category: "Phones" },
+            { id: 408, name: 'Foldable Smartphone', price: 89999, originalPrice: 129999, image: 'img/phone/mobile/8.jpg', description: 'The future of smartphones.', category: "Phones" },
+        ];
+        
+        const homeSliderData = [
+            { image: 'https://placehold.co/1200x500/6366f1/ffffff?text=Mega+Sale', title: 'Season Ki Sabse Badi Sale!', subtitle: '50% tak ki chhoot har product par.' },
+            { image: 'https://placehold.co/1200x500/ec4899/ffffff?text=New+Arrivals', title: 'Naye Collection Aa Gaye Hain!', subtitle: 'Latest trends aur designs dekhein.' },
+            { image: 'https://placehold.co/1200x500/f59e0b/ffffff?text=Festive+Offers', title: 'Tyohaaron Ke Khaas Offers', subtitle: 'Apne priyajanon ke liye shopping karein.' }
+        ];
+
+        const categorySliderData = {
+            "Men's T-Shirt": ['https://placehold.co/1200x400/e2e8f0/334155?text=Comfortable+T-Shirts', 'https://placehold.co/400x400/e2e8f0/334155?text=Stylish+Prints'],
+            "Men's Shirt": ['https://placehold.co/1200x400/7dd3fc/1e293b?text=Formal+Shirts', 'https://placehold.co/1200x400/7dd3fc/1e293b?text=Casual+Vibes'],
+            "Men's Pants": ['https://placehold.co/1200x400/60a5fa/ffffff?text=Perfect+Fit+Denim', 'https://placehold.co/1200x400/60a5fa/ffffff?text=Smart+Chinos'],
+            "Men's Kurta": ['https://placehold.co/1200x400/fde047/1e293b?text=Ethnic+Elegance', 'https://placehold.co/1200x400/fde047/1e293b?text=Festive+Wear'],
+            "Men's Jacket": ['https://placehold.co/1200x400/818cf8/ffffff?text=Winter+is+Coming', 'https://placehold.co/1200x400/818cf8/ffffff?text=All-Weather+Jackets'],
+            "Men's Glasses": ['https://placehold.co/1200x400/c084fc/ffffff?text=Stay+Cool', 'https://placehold.co/1200x400/c084fc/ffffff?text=Protect+Your+Eyes'],
+            "Men's Shoes": ['https://placehold.co/1200x400/93c5fd/1e293b?text=Step+in+Style', 'https://placehold.co/1200x400/93c5fd/1e293b?text=Comfort+in+Every+Step'],
+            "Men's Watch": ['https://placehold.co/1200x400/a5b4fc/1e293b?text=Timeless+Pieces', 'https://placehold.co/1200x400/a5b4fc/1e293b?text=Smart+Technology'],
+            "Women's T-Shirt": ['https://placehold.co/1200x400/f9a8d4/831843?text=Trendy+Tops', 'https://placehold.co/1200x400/f9a8d4/831843?text=Daily+Comfort'],
+            "Women's Kurta": ['https://placehold.co/1200x400/fbcfe8/831843?text=Ethnic+Grace', 'https://placehold.co/1200x400/fbcfe8/831843?text=Festive+Designs'],
+            "Women's Pants": ['https://placehold.co/1200x400/f0abfc/831843?text=Stylish+Bottoms', 'https://placehold.co/1200x400/f0abfc/831843?text=Perfect+Fit'],
+            "Women's Shirt": ['https://placehold.co/1200x400/f472b6/831843?text=Elegant+Blouses', 'https://placehold.co/1200x400/f472b6/831843?text=Formal+Wear'],
+            "Women's Jacket": ['https://placehold.co/1200x400/ec4899/831843?text=Chic+Outerwear', 'https://placehold.co/1200x400/ec4899/831843?text=Winter+Fashion'],
+            "Women's Shoes": ['https://placehold.co/1200x400/db2777/ffffff?text=Fashionable+Footwear', 'https://placehold.co/1200x400/db2777/ffffff?text=Step+Out+in+Style'],
+            "Phones": ['https://placehold.co/1200x400/1e293b/ffffff?text=Latest+Smartphones', 'https://placehold.co/1200x400/1e293b/ffffff?text=Flagship+Performance'],
+            "Smart Watches": ['https://placehold.co/1200x400/a5b4fc/1e293b?text=Track+Your+Fitness', 'https://placehold.co/1200x400/a5b4fc/1e293b?text=Stay+Connected'],
+            "Headphones": ['https://placehold.co/1200x400/d1d5db/1f2937?text=Immersive+Audio', 'https://placehold.co/1200x400/d1d5db/1f2937?text=Noise+Cancellation'],
+            "Accessories": ['https://placehold.co/1200x400/d1d5db/1f2937?text=Must-Have+Gadgets', 'https://placehold.co/1200x400/d1d5db/1f2937?text=Power+Up'],
+        };
+
+        let cart = JSON.parse(localStorage.getItem('apniDukaanCart')) || [];
+        
+        const mainCategories = {
+            "Men's Collection": ["Men's T-Shirt", "Men's Shirt", "Men's Pants", "Men's Kurta", "Men's Jacket", "Men's Glasses", "Men's Shoes", "Men's Watch"],
+            "Women's Collection": ["Women's T-Shirt", "Women's Kurta", "Women's Pants", "Women's Shirt", "Women's Jacket", "Women's Shoes"],
+            "Phone and Accessories": ["Phones", "Smart Watches", "Headphones", "Accessories"]
+        };
+
+
+        // --- DOM ELEMENTS ---
+        const pages = document.querySelectorAll('.page');
+        const navCategoriesContainer = document.getElementById('nav-categories');
+        const allProductsGrid = document.getElementById('all-products-grid');
+        const collectionGrid = document.getElementById('collection-grid');
+        const featuredProductsGrid = document.getElementById('featured-products');
+        const categoryProductsGrid = document.getElementById('category-products-grid');
+        const productDetailContent = document.getElementById('product-detail-content');
+        const cartItemsContainer = document.getElementById('cart-items-container');
+        const cartSummaryContainer = document.getElementById('cart-summary-container');
+        const checkoutSummaryContainer = document.getElementById('checkout-summary');
+        const checkoutForm = document.getElementById('checkout-form');
+        const searchForm = document.getElementById('search-form');
+        const searchInput = document.getElementById('search-input');
+        const orderIdSpan = document.getElementById('order-id');
+        const cartCount = document.getElementById('cart-count');
+        const toast = document.getElementById('toast');
+        const pageHeader = document.getElementById('page-header');
+        const pageTitle = document.getElementById('page-title');
+        const homeSliderContainer = document.getElementById('home-slider-container');
+        const categorySliderContainer = document.getElementById('category-slider-container');
+
+        let homeSwiper, categorySwiper;
+
+        // --- PAGE ROUTING ---
+        const showPage = (pageId, title = '') => {
+            pageHeader.classList.add('hidden');
+            if (pageId !== 'home-page' && title) {
+                pageTitle.textContent = title;
+                pageHeader.classList.remove('hidden');
+            }
+            
+            pages.forEach(page => {
+                page.classList.remove('active');
+            });
+            const activePage = document.getElementById(pageId);
+            if (activePage) {
+                activePage.classList.add('active');
+            }
+            window.scrollTo(0, 0);
+        };
+
+        const handleNavigation = (hash) => {
+            const parts = hash.substring(1).split('/');
+            const pageId = parts[0] || 'home';
+
+            if (pageId === 'product') {
+                const productId = parts[1];
+                renderProductDetail(productId);
+            } else if (pageId === 'cart') {
+                 showPage('cart-page', 'Aapka Shopping Cart');
+                renderCart();
+            } else if (pageId === 'collection') {
+                 const collectionName = decodeURIComponent(parts[1]);
+                 renderCollectionPage(collectionName);
+            }
+            else if (pageId === 'category') {
+                const categoryName = decodeURIComponent(parts[1]);
+                renderCategoryPage(categoryName);
+            } else if (pageId === 'checkout') {
+                showPage('checkout-page', 'Checkout');
+                renderCheckoutSummary();
+            }
+            else {
+                 showPage('home-page');
+                 if (!homeSwiper) { // Sirf ek baar initialize karein
+                    renderHomePageSlider();
+                 }
+            }
+            // Animate elements on the new page
+            setTimeout(() => {
+                document.querySelectorAll('.scroll-animate').forEach(el => observer.observe(el));
+            }, 100);
+        };
+        
+        // --- EVENT LISTENERS ---
+        document.body.addEventListener('click', (e) => {
+            if (e.target.closest('.nav-link')) {
+                e.preventDefault();
+                const link = e.target.closest('.nav-link');
+                const hash = new URL(link.href).hash;
+                if (window.location.hash !== hash) {
+                    history.pushState(null, '', hash);
+                }
+                handleNavigation(hash);
+            }
+        });
+
+        window.addEventListener('popstate', () => {
+            handleNavigation(window.location.hash);
+        });
+
+        checkoutForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            placeOrder();
+        });
+
+        searchForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const searchTerm = searchInput.value.trim();
+            if (searchTerm) {
+                handleSearch(searchTerm);
+            }
+        });
+
+        // --- RENDERING FUNCTIONS ---
+        const renderNavbarCategories = () => {
+            let navHTML = '';
+            for (const mainCat in mainCategories) {
+                navHTML += `
+                    <div class="relative group">
+                        <a href="#collection/${encodeURIComponent(mainCat)}" class="nav-link font-semibold text-gray-600 hover:text-indigo-600 transition-colors flex items-center">
+                            ${mainCat} <i class="fa-solid fa-chevron-down text-xs ml-2"></i>
+                        </a>
+                        <div class="dropdown-menu absolute z-10 bg-white shadow-lg rounded-md mt-2 py-2 w-48 border">
+                            ${mainCategories[mainCat].map(subCat => `
+                                <a href="#category/${encodeURIComponent(subCat)}" class="nav-link block px-4 py-2 text-sm text-gray-700 hover:bg-indigo-50 hover:text-indigo-600">${subCat.replace("Men's ", "").replace("Women's ", "")}</a>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+            navCategoriesContainer.innerHTML = navHTML;
+        };
+
+        const renderCollectionPage = (collectionName) => {
+            showPage('collection-page', collectionName);
+            collectionGrid.innerHTML = '';
+
+            const subCategories = mainCategories[collectionName];
+            if (!subCategories) {
+                collectionGrid.innerHTML = `<p class="text-center text-gray-500 col-span-full">Is collection mein koi category nahi mili.</p>`;
+                return;
+            }
+            
+            const subCategoryImages = {
+                "Men's T-Shirt": 'img/men/6.png',
+                "Men's Shirt": 'img/men/2.png',
+                "Men's Pants": 'img/men/3.png',
+                "Men's Kurta": 'img/men/4.png',
+                "Men's Jacket": 'img/men/5.png',
+                "Men's Glasses": 'img/men/1.png',
+                "Men's Shoes": 'img/men/7.png',
+                "Men's Watch": 'img/men/8.png',
+                "Women's T-Shirt": 'img/women/1.png',
+                "Women's Kurta": 'img/women/4.png',
+                "Women's Pants": 'img/women/5.png',
+                "Women's Shirt": 'img/women/6.png',
+                "Women's Jacket": 'img/women/3.png',
+                "Women's Shoes": 'img/women/2.png',
+                "Phones": 'img/phone/mobile.png',
+                "Smart Watches": 'img/phone/watch.png',
+                "Headphones": 'img/phone/headphone.png',
+                "Accessories": 'img/phone/cover.png'
+            };
+
+            subCategories.forEach((subCat, index) => {
+                const card = document.createElement('div');
+                card.className = "category-card bg-white p-4 rounded-lg shadow-md flex flex-col cursor-pointer scroll-animate";
+                card.style.transitionDelay = `${index * 50}ms`;
+                card.innerHTML = `
+                    <img src="${subCategoryImages[subCat] || 'https://placehold.co/400x280'}" alt="${subCat}" class="rounded-lg mb-4 w-full object-cover">
+                    <h3 class="text-lg font-semibold text-center mt-2 flex-grow">${subCat.replace("Men's ", "").replace("Women's ", "")}</h3>
+                `;
+                card.onclick = () => {
+                    const hash = `#category/${encodeURIComponent(subCat)}`;
+                    history.pushState(null, '', hash);
+                    handleNavigation(hash);
+                };
+                collectionGrid.appendChild(card);
+            });
+            
+            document.querySelectorAll('.scroll-animate').forEach(el => observer.observe(el));
+        };
+
+
+        const renderHomePageSlider = () => {
+            homeSliderContainer.innerHTML = `
+                <div class="swiper" id="home-swiper">
+                    <div class="swiper-wrapper">
+                        ${homeSliderData.map(slide => `
+                            <div class="swiper-slide relative">
+                                <img src="${slide.image}" class="w-full h-64 md:h-96 object-cover"/>
+                                <div class="absolute inset-0 bg-black bg-opacity-40 flex flex-col justify-center items-center text-white p-4 text-center">
+                                    <h2 class="text-4xl md:text-5xl font-bold mb-4">${slide.title}</h2>
+                                    <p class="text-lg md:text-xl">${slide.subtitle}</p>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="swiper-button-next"></div>
+                    <div class="swiper-button-prev"></div>
+                </div>
+            `;
+            homeSwiper = new Swiper('#home-swiper', {
+                loop: true,
+                autoplay: { delay: 3000, disableOnInteraction: false },
+                effect: 'fade',
+                navigation: {
+                    nextEl: '.swiper-button-next',
+                    prevEl: '.swiper-button-prev',
+                },
+            });
+        };
+
+        const renderCategorySlider = (categoryName) => {
+            const slides = categorySliderData[categoryName] || [];
+            if(slides.length === 0) {
+                categorySliderContainer.innerHTML = '';
+                return;
+            }
+            categorySliderContainer.innerHTML = `
+                <div class="swiper" id="category-swiper">
+                    <div class="swiper-wrapper">
+                        ${slides.map(imgSrc => `
+                            <div class="swiper-slide">
+                                <img src="${imgSrc}" class="w-full h-56 md:h-80 object-cover"/>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="swiper-button-next"></div>
+                    <div class="swiper-button-prev"></div>
+                </div>
+            `;
+            if (categorySwiper) {
+                categorySwiper.destroy(true, true);
+            }
+            categorySwiper = new Swiper('#category-swiper', {
+                loop: true,
+                autoplay: { delay: 2500, disableOnInteraction: false },
+                effect: 'fade',
+                navigation: {
+                    nextEl: '.swiper-button-next',
+                    prevEl: '.swiper-button-prev',
+                },
+            });
+        };
+
+        const renderProducts = (gridElement, productList, pageTitleText) => {
+            showPage('products-page', pageTitleText);
+            gridElement.innerHTML = '';
+            if(productList.length === 0) {
+                gridElement.innerHTML = `<p class="text-center text-gray-500 col-span-full text-xl py-8">Is collection mein koi product nahi mila.</p>`;
+                return;
+            }
+            productList.forEach((product, index) => {
+                const card = document.createElement('div');
+                card.className = "product-card bg-white p-4 rounded-lg shadow-md flex flex-col scroll-animate";
+                card.style.animationDelay = `${index * 50}ms`;
+                card.innerHTML = `
+                    <div class="cursor-pointer" onclick="navigateToProduct(${product.id})">
+                        <img src="${product.image}" alt="${product.name}" class="rounded-lg mb-4 w-full h-48 object-cover">
+                        <h3 class="text-lg font-semibold mb-2 flex-grow">${product.name}</h3>
+                         <div class="flex items-baseline gap-2">
+                            <p class="text-xl font-bold text-indigo-600">₹${product.price}</p>
+                            <s class="text-sm text-gray-500">₹${product.originalPrice}</s>
+                        </div>
+                         <span class="text-xs font-semibold text-green-600">${Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}% OFF</span>
+                    </div>
+                    <button onclick="addToCartWithStopPropagation(event, ${product.id})" class="add-to-cart-btn w-full bg-indigo-600 text-white font-bold py-2 px-4 hover:bg-indigo-700 transition active:scale-95">
+                        <i class="fa-solid fa-cart-plus mr-2"></i>Add to Cart
+                    </button>
+                `;
+                gridElement.appendChild(card);
+            });
+            document.querySelectorAll('.scroll-animate').forEach(el => observer.observe(el));
+        };
+        
+        window.navigateToProduct = (id) => {
+            const hash = `#product/${id}`;
+            history.pushState(null, '', hash);
+            handleNavigation(hash);
+        }
+
+        const renderFeaturedProducts = () => {
+            featuredProductsGrid.innerHTML = '';
+            
+            const featuredCategories = [
+                { name: "Men's Collection", image: 'img/men/shirt/shirt.png', link: "#collection/Men's Collection" },
+                { name: "Women's Collection", image: 'img/women/shirt/shirt.png', link: "#collection/Women's Collection" },
+                { name: "Phone and Accessories", image: 'img/phone/phone.png', link: "#collection/Phone and Accessories" }
+            ];
+
+            featuredCategories.forEach((category, index) => {
+                const card = document.createElement('div');
+                card.className = "category-card bg-white p-4 rounded-lg shadow-md flex flex-col cursor-pointer scroll-animate";
+                card.style.animationDelay = `${index * 100}ms`;
+                card.innerHTML = `
+                    <img src="${category.image}" alt="${category.name}" class="rounded-lg mb-4 w-full object-cover">
+                    <h3 class="text-lg font-semibold text-center mt-2 flex-grow">${category.name}</h3>
+                `;
+                card.onclick = () => {
+                    history.pushState(null, '', category.link);
+                    handleNavigation(category.link);
+                };
+                featuredProductsGrid.appendChild(card);
+            });
+             document.querySelectorAll('.scroll-animate').forEach(el => observer.observe(el));
+        };
+        
+        const renderCategoryPage = (categoryName) => {
+            showPage('category-page', `${categoryName}`);
+            renderCategorySlider(categoryName);
+            
+            const categoryProducts = products.filter(p => p.category === categoryName);
+            
+            categoryProductsGrid.innerHTML = '';
+            if (categoryProducts.length > 0) {
+                 categoryProducts.forEach((product, index) => {
+                    const card = document.createElement('div');
+                    card.className = "product-card bg-white p-4 rounded-lg shadow-md flex flex-col scroll-animate";
+                    card.style.animationDelay = `${index * 50}ms`;
+                    card.innerHTML = `
+                        <div class="cursor-pointer" onclick="navigateToProduct(${product.id})">
+                            <img src="${product.image}" alt="${product.name}" class="rounded-lg mb-4 w-full h-48 object-cover">
+                            <h3 class="text-lg font-semibold mb-2 flex-grow">${product.name}</h3>
+                            <div class="flex items-baseline gap-2">
+                                <p class="text-xl font-bold text-indigo-600">₹${product.price}</p>
+                                <s class="text-sm text-gray-500">₹${product.originalPrice}</s>
+                            </div>
+                            <span class="text-xs font-semibold text-green-600">${Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}% OFF</span>
+                        </div>
+                        <button onclick="addToCartWithStopPropagation(event, ${product.id})" class="add-to-cart-btn w-full bg-indigo-600 text-white font-bold py-2 px-4 hover:bg-indigo-700 transition active:scale-95">
+                            <i class="fa-solid fa-cart-plus mr-2"></i>Add to Cart
+                        </button>
+                    `;
+                    categoryProductsGrid.appendChild(card);
+                });
+            } else {
+                 categoryProductsGrid.innerHTML = `<p class="text-center text-gray-500 col-span-full">Is category mein koi product nahi mila!</p>`;
+            }
+            document.querySelectorAll('.scroll-animate').forEach(el => observer.observe(el));
+        };
+
+        const renderProductDetail = (productId) => {
+            const product = products.find(p => p.id == productId);
+            showPage('product-detail-page', product ? product.name : 'Product Nahi Mila');
+            if (!product) {
+                productDetailContent.innerHTML = `<p class="text-center text-red-500">Product nahi mila!</p>`;
+                return;
+            }
+            productDetailContent.innerHTML = `
+                <div class="md:w-1/2 scroll-animate">
+                    <img src="${product.image}" alt="${product.name}" class="rounded-lg shadow-lg w-full">
+                </div>
+                <div class="md:w-1/2 scroll-animate" style="transition-delay: 100ms;">
+                    <h1 class="text-4xl font-bold mb-4">${product.name}</h1>
+                    <div class="flex items-baseline gap-3 mb-6">
+                        <p class="text-4xl font-bold text-indigo-600">₹${product.price}</p>
+                        <s class="text-xl text-gray-500">₹${product.originalPrice}</s>
+                         <span class="text-lg font-semibold text-green-600">${Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)}% OFF</span>
+                    </div>
+                    <p class="text-gray-600 leading-relaxed mb-6">${product.description}</p>
+                    <button onclick="addToCart(${product.id})" class="w-full bg-indigo-600 text-white font-bold py-3 px-6 rounded-lg hover:bg-indigo-700 transition-all active:scale-95">
+                        <i class="fa-solid fa-cart-plus mr-2"></i>Cart Mein Daalein
+                    </button>
+                </div>
+            `;
+             document.querySelectorAll('.scroll-animate').forEach(el => observer.observe(el));
+        };
+        
+        const renderCart = () => {
+            renderCartItems();
+            renderCartSummary();
+        };
+
+        const getDeliveryDate = () => {
+            const deliveryDate = new Date();
+            deliveryDate.setDate(deliveryDate.getDate() + 5);
+            return deliveryDate.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+        };
+        
+        const renderCartItems = () => {
+            if (cart.length === 0) {
+                cartItemsContainer.innerHTML = `<h2 class="text-2xl font-bold mb-4">Aapka Cart (${cart.length} items)</h2><p class="text-center text-gray-500 text-xl py-8">Aapka cart khaali hai.</p><div class="text-center mt-4"><a href="#home" class="nav-link bg-indigo-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-indigo-700">Shopping Shuru Karein</a></div>`;
+                return;
+            }
+            
+            let cartHTML = `<h2 class="text-2xl font-bold mb-4">Aapka Cart (${cart.length} items)</h2>`;
+            cart.forEach(item => {
+                const discountPercent = Math.round(((item.originalPrice - item.price) / item.originalPrice) * 100);
+                cartHTML += `
+                    <div class="flex justify-between items-center border-b py-4">
+                        <div class="flex items-center gap-4">
+                            <img src="${item.image}" alt="${item.name}" class="w-20 h-20 object-cover rounded-md">
+                            <div>
+                                <h4 class="font-semibold">${item.name}</h4>
+                                <div class="flex items-baseline gap-2 mt-1">
+                                    <p class="text-lg font-bold text-gray-800">₹${item.price}</p>
+                                    <s class="text-md text-gray-500">₹${item.originalPrice}</s>
+                                    <span class="text-sm font-semibold text-green-600">${discountPercent}% OFF</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <div class="flex items-center gap-2">
+                                <button onclick="decreaseQuantity(${item.id})" class="w-7 h-7 bg-gray-200 text-lg rounded-full flex items-center justify-center hover:bg-gray-300 transition active:scale-90">-</button>
+                                <span class="w-8 text-center font-semibold">${item.quantity}</span>
+                                <button onclick="increaseQuantity(${item.id})" class="w-7 h-7 bg-gray-200 text-lg rounded-full flex items-center justify-center hover:bg-gray-300 transition active:scale-90">+</button>
+                            </div>
+                            <button onclick="removeFromCart(${item.id})" class="text-red-500 hover:text-red-700 ml-4 transition active:scale-90">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            cartItemsContainer.innerHTML = cartHTML;
+        };
+
+        const renderCartSummary = () => {
+            if (cart.length === 0) {
+                cartSummaryContainer.innerHTML = '';
+                return;
+            }
+            
+            const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+            const totalMRP = cart.reduce((sum, item) => sum + (item.originalPrice || item.price) * item.quantity, 0);
+            const totalDiscount = totalMRP - subtotal;
+            const TAX_RATE = 0.18;
+            const DELIVERY_CHARGE = 50;
+            const FREE_DELIVERY_THRESHOLD = 999;
+
+            const taxAmount = subtotal * TAX_RATE;
+            const finalDeliveryCharge = subtotal > FREE_DELIVERY_THRESHOLD ? 0 : DELIVERY_CHARGE;
+            const grandTotal = subtotal + taxAmount + finalDeliveryCharge;
+
+            cartSummaryContainer.innerHTML = `
+                <h3 class="text-xl font-bold mb-4 border-b pb-2">Price Details</h3>
+                <div class="space-y-3 text-gray-600">
+                    <div class="flex justify-between"><span>Total MRP</span> <span>₹${totalMRP.toFixed(2)}</span></div>
+                    <div class="flex justify-between"><span class="text-green-600">Product Discount</span> <span class="text-green-600">- ₹${totalDiscount.toFixed(2)}</span></div>
+                    <div class="flex justify-between"><span>Subtotal</span> <span>₹${subtotal.toFixed(2)}</span></div>
+                    <div class="flex justify-between"><span>Delivery Charges</span> <span>${finalDeliveryCharge === 0 ? '<span class="text-green-600">FREE</span>' : `₹${DELIVERY_CHARGE.toFixed(2)}`}</span></div>
+                    <div class="flex justify-between"><span>Tax (GST 18%)</span> <span>+ ₹${taxAmount.toFixed(2)}</span></div>
+                    <div class="border-t pt-4 mt-4">
+                        <div class="flex justify-between items-center text-xl font-bold text-gray-800">
+                            <span>Grand Total</span>
+                            <span>₹${grandTotal.toFixed(2)}</span>
+                        </div>
+                    </div>
+                    <p class="text-sm text-green-600 font-semibold text-center bg-green-50 p-2 rounded-md">Aapne is order par ₹${totalDiscount.toFixed(2)} bachaye!</p>
+                    <div class="border-t pt-4 mt-4">
+                        <p class="text-sm text-gray-500"><i class="fa-solid fa-truck-fast mr-2"></i>Estimated delivery by <span class="font-bold">${getDeliveryDate()}</span></p>
+                    </div>
+                    <a href="#checkout" class="nav-link bg-green-500 text-white font-bold py-3 px-8 rounded-lg hover:bg-green-600 mt-4 inline-block w-full text-center transition active:scale-95">Checkout Karein</a>
+                </div>
+            `;
+        };
+
+        const renderCheckoutSummary = () => {
+            renderCartSummary(); // Re-use the cart summary logic
+            checkoutSummaryContainer.innerHTML = cartSummaryContainer.innerHTML;
+            // Remove the checkout button from the summary in checkout page
+            const checkoutButton = checkoutSummaryContainer.querySelector('a[href="#checkout"]');
+            if (checkoutButton) checkoutButton.remove();
+        };
+        
+        // --- SEARCH LOGIC ---
+        const handleSearch = (searchTerm) => {
+            const lowerCaseTerm = searchTerm.toLowerCase();
+            const searchResults = products.filter(p => 
+                p.name.toLowerCase().includes(lowerCaseTerm) || 
+                p.category.toLowerCase().includes(lowerCaseTerm)
+            );
+            renderProducts(allProductsGrid, searchResults, `Search Results for "${searchTerm}"`);
+        };
+
+        // --- CART LOGIC ---
+        const updateCartCount = () => {
+            cartCount.textContent = cart.reduce((sum, item) => sum + item.quantity, 0);
+        };
+        
+        const saveCart = () => {
+            localStorage.setItem('apniDukaanCart', JSON.stringify(cart));
+        };
+        
+        window.addToCart = (productId) => {
+            const product = products.find(p => p.id == productId);
+            const cartItem = cart.find(item => item.id == productId);
+
+            if (cartItem) {
+                cartItem.quantity++;
+            } else {
+                cart.push({ ...product, quantity: 1 });
+            }
+            
+            showToast('Item cart mein add ho gaya!');
+            updateCartCount();
+            saveCart();
+        };
+
+        window.increaseQuantity = (productId) => {
+            const cartItem = cart.find(item => item.id == productId);
+            if (cartItem) {
+                cartItem.quantity++;
+                updateCartCount();
+                saveCart();
+                renderCart();
+            }
+        };
+
+        window.decreaseQuantity = (productId) => {
+            const cartItem = cart.find(item => item.id == productId);
+            if (cartItem && cartItem.quantity > 1) {
+                cartItem.quantity--;
+                updateCartCount();
+                saveCart();
+                renderCart();
+            } else {
+                removeFromCart(productId);
+            }
+        };
+        
+        window.addToCartWithStopPropagation = (event, productId) => {
+            event.stopPropagation();
+            addToCart(productId);
+        };
+
+        window.removeFromCart = (productId) => {
+            cart = cart.filter(item => item.id != productId);
+            renderCart();
+            updateCartCount();
+            saveCart();
+        };
+        
+        // --- ORDER LOGIC ---
+        const placeOrder = () => {
+            const name = document.getElementById('customer-name').value;
+            const email = document.getElementById('customer-email').value;
+            const address = document.getElementById('customer-address').value;
+
+            if (!name || !email || !address) {
+                alert('Please sabhi details bharein.');
+                return;
+            }
+
+            const orderId = 'AD' + Date.now();
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const orderDetails = {
+                orderId,
+                customer: { name, email, address },
+                items: cart,
+                total: total.toFixed(2),
+                date: new Date().toLocaleString()
+            };
+
+            console.log("--- NAYA ORDER (Email Simulation) ---");
+            console.log(`To: store.owner@apnidukaan.com, ${email}`);
+            console.log(`Subject: New Order #${orderId} Confirmed`);
+            console.log(`Order Details:`, orderDetails);
+            
+            const orderSound = new Audio('data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA');
+            orderSound.play().catch(e => console.error("Audio play failed:", e));
+            
+            if (navigator.vibrate) {
+                navigator.vibrate(200);
+            }
+
+            cart = [];
+            saveCart();
+            updateCartCount();
+
+            orderIdSpan.textContent = orderId;
+            history.pushState(null, '', '#order-confirmation');
+            showPage('order-confirmation-page');
+        };
+
+        const showToast = (message, isError = false) => {
+            toast.textContent = message;
+            toast.className = `fixed bottom-5 right-5 text-white py-2 px-4 rounded-lg shadow-lg transform transition-all duration-300 ${isError ? 'bg-red-500' : 'bg-green-500'}`;
+            toast.classList.remove('opacity-0', 'translate-y-20');
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-20');
+            }, 3000);
+        }
+
+        // --- SCROLL ANIMATION ---
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+
+        // --- INITIALIZATION ---
+        const initialize = () => {
+            renderNavbarCategories();
+            renderFeaturedProducts();
+            updateCartCount();
+            handleNavigation(window.location.hash || '#home');
+        };
+
+        initialize();
+    });
+    </script>
+</body>
+</html>
+
